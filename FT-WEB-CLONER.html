@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Cloner</title>
+<link rel="icon" type="image/jpeg" href="https://ft-host.ftshehryar10044.workers.dev/1000234690.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#F5F3EF;
+  --bg-elev:#FFFFFF;
+  --ink:#171A21;
+  --ink-soft:#5B6070;
+  --line: rgba(23,26,33,0.10);
+  --glass: rgba(255,255,255,0.55);
+  --glass-border: rgba(255,255,255,0.7);
+  --iris:#5B57F0;
+  --iris-soft: rgba(91,87,240,0.12);
+  --mint:#1FAE7A;
+  --mint-soft: rgba(31,174,122,0.12);
+  --amber:#C87A1E;
+  --amber-soft: rgba(200,122,30,0.12);
+  --coral:#E0505A;
+  --coral-soft: rgba(224,80,90,0.12);
+  --radius-lg:22px;
+  --radius-md:14px;
+  --radius-sm:9px;
+  --shadow: 0 10px 40px -12px rgba(23,26,33,0.18);
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+[data-theme="dark"]{
+  --bg:#14151B;
+  --bg-elev:#1B1D26;
+  --ink:#F1F1F4;
+  --ink-soft:#9A9DAE;
+  --line: rgba(255,255,255,0.09);
+  --glass: rgba(30,32,42,0.55);
+  --glass-border: rgba(255,255,255,0.08);
+  --iris:#8B87FF;
+  --iris-soft: rgba(139,135,255,0.16);
+  --mint:#3FD69B;
+  --mint-soft: rgba(63,214,155,0.14);
+  --amber:#E3A24C;
+  --amber-soft: rgba(227,162,76,0.14);
+  --coral:#F17A82;
+  --coral-soft: rgba(241,122,130,0.14);
+  --shadow: 0 10px 40px -12px rgba(0,0,0,0.55);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  transition:background .4s ease, color .4s ease;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(700px 500px at 85% -10%, var(--iris-soft), transparent 60%),
+    radial-gradient(600px 500px at -10% 20%, var(--mint-soft), transparent 55%);
+  pointer-events:none;
+}
+a{color:inherit; text-decoration:none;}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;
+  object-fit:cover;
+  box-shadow:0 6px 16px -4px rgba(91,87,240,0.5);
+}
+.brand-name{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-0.01em;}
+.controls-group{display:flex; gap:10px; align-items:center;}
+
+.theme-toggle, .settings-icon-btn{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .25s ease;
+}
+.theme-toggle:hover, .settings-icon-btn:hover{transform:scale(1.06);}
+.theme-toggle svg, .settings-icon-btn svg{width:19px;height:19px;stroke:var(--ink); fill:none;}
+
+.scan-card{
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow);
+  margin-top:10px;
+}
+.scan-row{display:flex; gap:10px;}
+.scan-row input{
+  flex:1; border:1px solid var(--line); background:var(--bg-elev);
+  border-radius:var(--radius-md); padding:0 18px; height:52px;
+  font-family:var(--font-mono); font-size:14.5px; color:var(--ink);
+  outline:none; transition:border-color .2s ease, box-shadow .2s ease;
+}
+.scan-row input:focus{border-color:var(--iris); box-shadow:0 0 0 4px var(--iris-soft);}
+.scan-row input::placeholder{color:var(--ink-soft); opacity:.7;}
+.btn{
+  height:52px; padding:0 24px; border-radius:var(--radius-md); border:none;
+  font-family:var(--font-body); font-weight:600; font-size:14.5px; cursor:pointer;
+  display:flex; align-items:center; gap:8px; transition:transform .15s ease, filter .15s ease, opacity .15s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(0.97);}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+.btn-primary{background:linear-gradient(135deg,var(--iris),#8B87FF); color:#fff; box-shadow:0 8px 20px -6px rgba(91,87,240,.55);}
+.btn-primary:hover:not(:disabled){filter:brightness(1.07);}
+.btn-ghost{background:var(--bg-elev); color:var(--ink); border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--iris);}
+.switch-label{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); cursor:pointer; user-select:none;}
+.status-line{
+  font-family:var(--font-mono); font-size:12.5px; color:var(--ink-soft); margin-top:12px; min-height:16px;
+  display:flex; align-items:center; gap:8px;
+}
+.status-line .dot{width:6px;height:6px;border-radius:50%; background:var(--mint); flex-shrink:0;}
+.status-line.err .dot{background:var(--coral);}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+
+.radar{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+.chip{
+  font-family:var(--font-mono); font-size:12px; padding:6px 12px; border-radius:20px;
+  border:1px solid var(--line); color:var(--ink-soft); background:var(--bg-elev);
+  opacity:.4; transform:translateY(4px) scale(.96);
+  transition:opacity .35s ease, transform .35s ease, background .3s, color .3s, border-color .3s;
+  display:flex; align-items:center; gap:6px;
+}
+.chip.lit{opacity:1; transform:translateY(0) scale(1); border-color:transparent; background:var(--iris-soft); color:var(--iris); font-weight:600;}
+.chip .n{font-weight:700;}
+
+.section{margin-top:36px;}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px;}
+.section-head h2{font-family:var(--font-display); font-size:19px; margin:0; font-weight:700; letter-spacing:-0.01em;}
+.section-head .hint{font-size:12.5px; color:var(--ink-soft); font-family:var(--font-mono);}
+
+.card{
+  background:var(--glass); border:1px solid var(--glass-border); backdrop-filter:blur(16px);
+  border-radius:var(--radius-md); padding:16px; box-shadow:var(--shadow);
+}
+
+.opt-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px;}
+.opt-card{
+  background:var(--glass); border:1px solid var(--glass-border); backdrop-filter:blur(16px);
+  border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow); cursor:pointer;
+  transition:transform .18s ease, border-color .18s ease;
+}
+.opt-card:hover{transform:translateY(-3px); border-color:var(--iris);}
+.opt-card.active{border-color:var(--iris); box-shadow:0 0 0 3px var(--iris-soft);}
+.opt-card .icon{
+  width:40px;height:40px;border-radius:11px; display:flex;align-items:center;justify-content:center;
+  background:var(--iris-soft); margin-bottom:12px;
+}
+.opt-card .icon svg{width:20px;height:20px;stroke:var(--iris);}
+.opt-card h3{font-family:var(--font-display); font-size:15.5px; margin:0 0 4px; font-weight:700;}
+.opt-card p{font-size:12.5px; color:var(--ink-soft); margin:0; line-height:1.5;}
+
+.api-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  gap: 12px;
+  transition: border-color .2s;
+}
+.api-item-row:hover {
+  border-color: var(--iris);
+}
+.api-meta-box {
+  flex: 1;
+  min-width: 0;
+}
+.api-url-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--iris);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.api-source-text {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+.progress-card{padding:22px;}
+.progress-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+.progress-top .label{font-family:var(--font-display); font-weight:700; font-size:15px;}
+.progress-top .pct{font-family:var(--font-mono); color:var(--iris); font-weight:700;}
+.bar-track{height:9px; background:var(--line); border-radius:6px; overflow:hidden;}
+.bar-fill{height:100%; background:linear-gradient(90deg,var(--iris),var(--mint)); border-radius:6px; width:0%; transition:width .25s ease;}
+.progress-meta{display:flex; justify-content:space-between; margin-top:10px; font-size:12px; color:var(--ink-soft); font-family:var(--font-mono); flex-wrap:wrap; gap:6px;}
+.current-file{margin-top:10px; font-family:var(--font-mono); font-size:12px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.log-list{margin-top:14px; max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;}
+.log-row{display:flex; gap:8px; align-items:center; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-soft);}
+.log-row .tag{padding:1px 6px; border-radius:5px; font-weight:700; font-size:9.5px; text-transform:uppercase; letter-spacing:.03em;}
+.log-row .tag.ok{background:var(--mint-soft); color:var(--mint);}
+.log-row .tag.skip{background:var(--amber-soft); color:var(--amber);}
+.log-row .tag.fail{background:var(--coral-soft); color:var(--coral);}
+
+.explorer-filters {
+  scrollbar-width: none;
+}
+.explorer-filters::-webkit-scrollbar {
+  display: none;
+}
+.file-item {
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.file-item:hover {
+  border-color: var(--iris) !important;
+  background: var(--iris-soft) !important;
+}
+td.src mark {
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: bold;
+}
+
+.settings-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(8px); z-index:200;
+  align-items:center; justify-content:center; padding:20px;
+}
+.settings-modal {
+  background:var(--bg-elev); border:1px solid var(--line); box-shadow:var(--shadow);
+  border-radius:var(--radius-lg); width:100%; max-width:680px; max-height:85vh; overflow-y:auto;
+  position:relative; padding:24px; display:flex; flex-direction:column; gap:20px;
+}
+.settings-tabs {
+  display:flex; border-bottom:1px solid var(--line); padding-bottom:8px; gap:8px; overflow-x:auto;
+}
+.settings-tab-btn {
+  height:36px; padding:0 16px; font-size:12.5px; font-family:var(--font-body); font-weight:600;
+  background:none; border:none; color:var(--ink-soft); cursor:pointer; border-radius:var(--radius-sm); transition:background .2s, color .2s;
+}
+.settings-tab-btn.active {
+  background:var(--iris-soft); color:var(--iris);
+}
+.settings-pane {
+  display:none;
+}
+.settings-pane.active {
+  display:block;
+}
+.policy-block{margin-bottom:22px;}
+.policy-item{
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.policy-item:last-child{border-bottom:none; padding-bottom:0;}
+.policy-item h4{
+  margin:0 0 6px; font-family:var(--font-display); font-size:13.5px; font-weight:700; color:var(--ink);
+}
+.policy-item p{
+  margin:0 0 6px; font-size:12.5px; line-height:1.6; color:var(--ink-soft);
+}
+.policy-item p:last-child{margin-bottom:0;}
+.policy-item ul{
+  margin:6px 0 0; padding-left:18px; font-size:12.5px; line-height:1.7; color:var(--ink-soft);
+}
+.policy-item code{
+  font-family:var(--font-mono); background:var(--iris-soft); color:var(--iris);
+  padding:1px 6px; border-radius:5px; font-size:11.5px;
+}
+
+.footer-nav {
+  display:flex; justify-content:center; gap:24px; margin-top:24px; border-top:1px solid var(--line); padding-top:24px; flex-wrap:wrap;
+}
+.footer-link {
+  font-size:13px; font-family:var(--font-body); font-weight:600; color:var(--ink-soft); cursor:pointer; transition:color .2s;
+}
+.footer-link:hover {
+  color:var(--iris);
+}
+
+@media (max-width:720px){
+  .scan-row{flex-direction:column;}
+  .btn{width:100%; justify-content:center;}
+}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--line); border-radius:8px;}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="https://ft-host.ftshehryar10044.workers.dev/1000234690.jpg" alt="Logo">
+      <div class="brand-name">Web Cloner</div>
+    </div>
+    <div class="controls-group">
+      <div class="settings-icon-btn" id="settingsBtn" title="Settings">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <svg id="themeIcon" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="scan-card">
+    <div class="scan-row">
+      <input id="urlInput" type="text" placeholder="https://example.com  or  example.com/app.js" autocomplete="off" spellcheck="false">
+      <button class="btn btn-primary" id="scanBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Extract 
+      </button>
+    </div>
+    <div class="status-line" id="statusLine"><div class="dot"></div><span>Enter Url & Extract Full Website.</span></div>
+    <div class="radar" id="radar"></div>
+  </div>
+
+  <div class="section" id="scanOptionsSection" style="display:none;">
+    <div class="section-head"><h2>Select Extraction Option</h2><span class="hint" id="scanOptionsHint"></span></div>
+    <div class="opt-grid" style="margin-bottom:16px;">
+
+      <div class="opt-card active" id="optInternal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+        <h3>Internal Code Extract</h3>
+        <p>Purely Internal Html, Css, and Js Source Files</p>
+      </div>
+
+      <div class="opt-card" id="optExternal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10zM2 12h20"/></svg></div>
+        <h3>External Link Extract</h3>
+        <p>Gathering All File Apis Cdn Font All Extract</p>
+      </div>
+
+      <div class="opt-card" id="optApi">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M4 12h16M4 7h16"/></svg></div>
+        <h3>Api Extract</h3>
+        <p>Scan All Files & Extract All Apis.</p>
+      </div>
+
+    </div>
+    <button class="btn btn-primary" id="startScanBtn" style="width:100%; justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+      Start Extraction
+    </button>
+  </div>
+
+  <div class="section" id="apiListSection" style="display:none;">
+    <div class="section-head">
+      <h2>Discovered Links</h2>
+      <span class="hint" id="apiCountHint">0 Links Found</span>
+    </div>
+    <div class="card" style="padding:20px;">
+      <p style="font-size:13px; color:var(--ink-soft); margin-top:0; margin-bottom:16px;">
+        Scanned All File & Extract All Links.
+      </p>
+      <div id="apiListContainer" style="display:flex; flex-direction:column; gap:10px; max-height:400px; overflow-y:auto;">
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="progressSection" style="display:none;">
+    <div class="section-head"><h2>Live extraction</h2></div>
+    <div class="card progress-card">
+      <div class="progress-top"><div class="label" id="progressLabel">Preparing…</div><div class="pct" id="progressPct">0%</div></div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="progress-meta">
+        <span id="metaCount">0 / 0 files</span>
+        <span id="metaSpeed">— files/s</span>
+        <span id="metaEta">ETA —</span>
+      </div>
+      <div class="current-file" id="currentFile">&nbsp;</div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+
+  <div class="section" id="viewerSection" style="display:none;">
+    <div class="section-head">
+      <h2>File Explorer</h2>
+      <button class="btn btn-ghost" id="downloadZipBtn" style="height:36px; padding:0 16px; font-size:12.5px;">Download ZIP</button>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div id="explorerFilters" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <input type="text" id="explorerSearch" placeholder="Search inside files by path or name..." style="width:100%; height:44px; border-radius:var(--radius-md); border:1px solid var(--line); background:var(--bg-elev); color:var(--ink); padding:0 14px; font-family:var(--font-body); font-size:14px; outline:none; transition:border-color .2s;" />
+      </div>
+      <div id="fileList" style="max-height:400px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+      </div>
+    </div>
+  </div>
+
+  <div id="fsViewerOverlay" style="display:none; position:fixed; inset:0; background:var(--bg); z-index:500; flex-direction:column;">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 20px; background:var(--bg-elev); border-bottom:1px solid var(--line);">
+      <button class="btn btn-ghost" id="fsBackBtn" style="height:38px; padding:0 14px; font-size:13px; display:flex; align-items:center; gap:6px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back
+      </button>
+      <div style="text-align:center; flex:1; margin:0 16px; overflow:hidden;">
+        <div id="fsFileName" style="font-family:var(--font-display); font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">file_preview</div>
+        <div id="fsFileType" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase;">unknown</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="fsWrapBtn" title="Toggle word wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px; height:15px;"><path d="M4 6h16M4 12h11a3 3 0 010 6h-3l2-2m-2 2l2 2"/></svg></button>
+        <button class="icon-btn" id="fsCopyBtn" title="Copy Content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px; height:15px;"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+        <button class="btn btn-primary" id="fsDownloadBtn" style="height:38px; padding:0 14px; font-size:13px;">Download</button>
+      </div>
+    </div>
+    
+    <div id="fsSearchContainer" style="display:flex; padding:8px 20px; background:var(--bg-elev); border-bottom:1px solid var(--line); gap:10px; align-items:center;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--ink-soft);"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="fsSearchInput" placeholder="Search inside file..." style="flex:1; border:none; background:transparent; color:var(--ink); font-family:var(--font-body); font-size:13px; outline:none;" />
+    </div>
+
+    <div id="fsPreviewBody" style="flex:1; overflow:auto; background:var(--bg-elev); display:flex; flex-direction:column; padding:12px;">
+    </div>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-modal">
+      <button class="icon-btn" id="closeSettingsBtn" style="position:absolute; top:20px; right:20px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      
+      <div class="settings-tabs">
+        <button class="settings-tab-btn active" data-pane="ownerPane">Owner Info</button>
+        <button class="settings-tab-btn" data-pane="historyPane">Clone History</button>
+        <button class="settings-tab-btn" data-pane="policyPane">Terms & Policy</button>
+      </div>
+
+      <div class="settings-pane active" id="ownerPane">
+        <h3 style="margin-top:0; font-family:var(--font-display);">Owner Info</h3>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px;">
+            <span style="color:var(--ink-soft); font-size:13px;">Owner Name</span>
+            <a href="https://ft-shehryar.pages.dev" target="_blank" style="font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--iris);">Shehryar Official</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px;">
+            <span style="color:var(--ink-soft); font-size:13px;">Owner Number</span>
+            <a href="https://wa.me/923249320602?text=Hi%20Shehryar%20Sir" target="_blank" style="font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--iris);">Contact Owner</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px;">
+            <span style="color:var(--ink-soft); font-size:13px;">TikTok</span>
+            <a href="https://tiktok.com/@ftshehryar" target="_blank" style="font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--iris);">TikTok Acc</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px;">
+            <span style="color:var(--ink-soft); font-size:13px;">YouTube</span>
+            <a href="https://youtube.com/@ftshehryar" target="_blank" style="font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--iris);">Yt Channel</a>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px;">
+            <span style="color:var(--ink-soft); font-size:13px;">Team Name</span>
+            <a href="https://whatsapp.com/channel/0029VbCbSAMBlHpcX1iccJ0v" target="_blank" style="font-family:var(--font-mono); font-weight:600; font-size:13px; color:var(--iris);">FT</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="historyPane">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0; font-family:var(--font-display);">History Logs</h3>
+          <button class="btn btn-ghost" id="clearHistoryBtn" style="height:32px; padding:0 12px; font-size:11.5px;">Clear History</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <div id="noHistory" style="text-align:center; padding:20px; color:var(--ink-soft);">No records found.</div>
+          <table id="historyTable" style="width:100%; border-collapse:collapse; font-size:13px; text-align:left; display:none;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--line); color:var(--ink-soft); font-family:var(--font-mono); font-size:11px;">
+                <th style="padding:8px;">Date</th>
+                <th style="padding:8px;">URL</th>
+                <th style="padding:8px;">Method</th>
+                <th style="padding:8px;">Files</th>
+                <th style="padding:8px; text-align:right; white-space:nowrap;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" style="font-family:var(--font-mono);">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="settings-pane" id="policyPane">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+          <h3 style="margin:0; font-family:var(--font-display);">Terms of Service</h3>
+          <span style="font-size:11px; font-family:var(--font-mono); color:var(--ink-soft);" id="tosLastUpdated"></span>
+        </div>
+        <div class="policy-block">
+
+          <div class="policy-item">
+            <h4>1. Purpose &amp; Scope</h4>
+            <p>FT Web Cloner is a client-side development utility built exclusively for legal archiving, educational research, performance analysis, and offline testing of publicly accessible web resources.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>2. User Responsibility &amp; Authorization</h4>
+            <p>You, the end-user, bear sole and full legal responsibility for obtaining explicit written or implied consent from the resource owner before cloning, downloading, or reproducing any content. Using this tool, you agree that you will <strong>not</strong>:</p>
+            <ul>
+              <li>Bypass paywalls, subscription gates, or authentication barriers</li>
+              <li>Steal, duplicate, or distribute copyrighted or proprietary material without permission</li>
+              <li>Engage in digital piracy, plagiarism, or intellectual property infringement</li>
+              <li>Launch Denial-of-Service (DoS) attacks or send excessive automated requests</li>
+            </ul>
+          </div>
+
+          <div class="policy-item">
+            <h4>3. Disclaimer of Warranties</h4>
+            <p>This service is provided on an "AS IS" and "AS AVAILABLE" basis. We do not warrant that cloned data will be accurate, complete, virus-free, or suitable for your specific intended use. We expressly disclaim liability for any direct, indirect, incidental, or consequential damages arising from the use or misuse of this tool.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>4. Rate Limiting &amp; Abuse</h4>
+            <p>We reserve the right to block, throttle, or restrict access for any IP address or user that violates these terms or attempts to overload our proxy infrastructure.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>5. Acceptance</h4>
+            <p>By using FT Web Cloner, you confirm that you have read, understood, and agreed to these Terms of Service. If you do not agree, please discontinue use of the tool.</p>
+          </div>
+
+        </div>
+
+        <h3 style="font-family:var(--font-display); margin-bottom:2px;">Privacy Policy</h3>
+        <div class="policy-block">
+
+          <div class="policy-item">
+            <h4>1. Client-Side Processing (Zero-Data Retention)</h4>
+            <p>All scanning, parsing, and file aggregation happens entirely within your browser's memory (client-side). No cloned files, HTML content, or JavaScript source code is ever transmitted to, stored on, or persisted on our backend servers or databases.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>2. Temporary In-Memory Storage</h4>
+            <p>Downloaded assets are held temporarily in your browser's RAM solely to generate the final ZIP archive. This data is automatically purged on page refresh, tab closure, or system restart.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>3. Proxy Handling (CORS Bypass)</h4>
+            <p>For resources that fail to load directly due to Cross-Origin (CORS) restrictions, requests are routed through a secure anonymizing proxy. This proxy acts purely as a relay — it does not log, cache, or permanently store request or response data.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>4. Local Storage (Scan History)</h4>
+            <p>To improve your experience, recent scan history (URLs and timestamps) is saved using your browser's <code>localStorage</code>. This data stays exclusively on your device and is never sent to our servers. You can view or permanently clear it anytime from the "Clone History" tab.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>5. Third-Party Links</h4>
+            <p>This tool may surface links to external third-party resources. We are not responsible for the privacy practices, content, or security of those external sites.</p>
+          </div>
+
+          <div class="policy-item">
+            <h4>6. Contact</h4>
+            <p>Questions about these terms or your data? Reach out via the Owner Info tab.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer style="margin-top:40px; padding-top:20px; border-top:1px solid var(--line);">
+    <div class="footer-nav">
+      <span class="footer-link" id="footHome">Home Page</span>
+      <span class="footer-link" id="footHistory">History</span>
+      <span class="footer-link" id="footSetting">Setting</span>
+      <span class="footer-link" id="footPolicy">Policy</span>
+      <span class="footer-link" id="footTerms">Terms</span>
+    </div>
+    <div style="text-align:center; font-size:12px; color:var(--ink-soft); margin-top:16px; opacity:0.8;">
+© 2026 Dev Shehryar Official - All Rights Reserved
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const state = {
+  baseUrl: null,
+  origin: null,
+  extractMode: 'internal', 
+  resources: {},
+  fetchedFiles: {},
+  wordWrap: true,
+  currentFilter: 'all',
+  
+  visitedUrls: new Set(),
+  crawlQueue: [],
+  activeCrawlers: 0,
+  maxPagesLimit: 150, 
+  limitReached: false,
+  
+  stats: {
+    pagesScanned: 0,
+    pagesFound: 0,
+    filesFound: 0,
+    filesExtracted: 0,
+    failed: 0,
+    startTime: 0
+  }
+};
+
+const CATS = {
+  html: {label:'HTML', color:'iris'},
+  css: {label:'CSS', color:'iris'},
+  js: {label:'JavaScript', color:'iris'},
+  images: {label:'Images', color:'mint'},
+  fonts: {label:'Fonts', color:'amber'},
+  video: {label:'Video', color:'coral'},
+  audio: {label:'Audio', color:'coral'},
+  pdf: {label:'PDF', color:'amber'},
+  json: {label:'JSON', color:'mint'},
+  xml: {label:'XML', color:'mint'},
+  manifest: {label:'Manifest', color:'iris'},
+  other: {label:'Other', color:'ink-soft'},
+};
+
+const IMG_EXT = ['png','jpg','jpeg','gif','svg','bmp','webp','ico','avif'];
+const FONT_EXT = ['woff','woff2','ttf','otf','eot'];
+const VIDEO_EXT = ['mp4','webm','ogv','mov'];
+const AUDIO_EXT = ['mp3','wav','ogg','m4a'];
+
+const discoveredApis = new Map();
+const API_BASE = 'https://ft-web-clone.ftshehryar10044.workers.dev/ft/api';
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+    clearTimeout(id);
+    return response;
+  } catch (error) {
+    clearTimeout(id);
+    throw error;
+  }
+}
+
+async function smartFetch(targetUrl) {
+  try {
+    const directResponse = await fetchWithTimeout(targetUrl, { mode: 'cors' }, 8000);
+    if (directResponse.ok) {
+      return directResponse;
+    }
+  } catch (directError) {}
+  
+  const proxyUrl = `${API_BASE}?url=${encodeURIComponent(targetUrl)}`;
+  return await fetchWithTimeout(proxyUrl, {}, 12000);
+}
+
+function el(id){ return document.getElementById(id); }
+
+function setStatus(msg, isErr){
+  const s = el('statusLine');
+  s.classList.toggle('err', !!isErr);
+  s.querySelector('span').textContent = msg;
+}
+
+el('themeToggle').addEventListener('click', ()=>{
+  const body = document.body;
+  const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  body.setAttribute('data-theme', next);
+});
+
+function setupModeCards() {
+  const modes = ['Internal', 'External', 'Api'];
+  modes.forEach(mode => {
+    const card = el(`opt${mode}`);
+    if (card) {
+      card.addEventListener('click', () => {
+        modes.forEach(m => {
+          const c = el(`opt${m}`);
+          if (c) c.classList.remove('active');
+        });
+        card.classList.add('active');
+        state.extractMode = mode.toLowerCase();
+      });
+    }
+  });
+}
+setupModeCards();
+
+function isPrivateIPOrLocal(urlStr) {
+  try {
+    const url = new URL(urlStr);
+    const host = url.hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '0.0.0.0') return true;
+    if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host)) return true;
+    if (/^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host)) return true;
+    return false;
+  } catch (e) {
+    return true;
+  }
+}
+
+function canonicalUrl(urlStr) {
+  try {
+    const url = new URL(urlStr);
+    url.hash = ''; 
+    let s = url.toString();
+    if (url.pathname !== '/' && s.endsWith('/')) {
+      s = s.slice(0, -1);
+    }
+    return s;
+  } catch (e) {
+    return null;
+  }
+}
+
+function normalizeInput(raw){
+  if (!raw) return null;
+  raw = raw.trim().replace(/\s+/g, '');
+  if (!/^https?:\/\//i.test(raw)) {
+    raw = 'https://' + raw;
+  }
+  try {
+    return new URL(raw);
+  } catch(e) {
+    return null;
+  }
+}
+
+function absUrl(href, base){
+  try{ return new URL(href, base).toString(); }catch(e){ return null; }
+}
+
+function extOf(u){
+  try{
+    const p = new URL(u).pathname;
+    const m = p.match(/\.([a-z0-9]+)(?:$)/i);
+    return m ? m[1].toLowerCase() : '';
+  }catch(e){ return ''; }
+}
+
+function categoryFor(u, hint){
+  if(hint) return hint;
+  const e = extOf(u);
+  if(e === 'html' || e === 'htm' || e === '') return 'html';
+  if(e === 'css') return 'css';
+  if(e === 'js' || e === 'mjs') return 'js';
+  if(IMG_EXT.includes(e)) return 'images';
+  if(FONT_EXT.includes(e)) return 'fonts';
+  if(VIDEO_EXT.includes(e)) return 'video';
+  if(AUDIO_EXT.includes(e)) return 'audio';
+  if(e === 'pdf') return 'pdf';
+  if(e === 'json' || e === 'webmanifest') return e === 'webmanifest' ? 'manifest' : 'json';
+  if(e === 'xml') return 'xml';
+  return 'other';
+}
+
+function sameOrigin(u){
+  try{ return new URL(u).origin === state.origin; }catch(e){ return false; }
+}
+
+function pathFor(u, type){
+  try{
+    const url = new URL(u);
+    let p = decodeURIComponent(url.pathname);
+    if(p === '/' || p === '') {
+      p = '/index.html';
+    } else if(p.endsWith('/')) {
+      p += 'index.html';
+    } else {
+      const ext = extOf(u);
+      if (type === 'html' && ext !== 'html' && ext !== 'htm') {
+        p += '.html';
+      }
+    }
+    if (url.search) {
+      let hash = 0;
+      for (let i = 0; i < url.search.length; i++) {
+        hash = ((hash << 5) - hash + url.search.charCodeAt(i)) | 0;
+      }
+      const suffix = '_q' + Math.abs(hash).toString(36);
+      const lastDot = p.lastIndexOf('.');
+      if (lastDot > p.lastIndexOf('/')) {
+        p = p.slice(0, lastDot) + suffix + p.slice(lastDot);
+      } else {
+        p += suffix;
+      }
+    }
+    if(url.origin !== state.origin){
+      p = '/_external/' + url.hostname + p;
+    }
+    return p.replace(/^\//,'');
+  }catch(e){ return 'file_'+Math.random().toString(36).slice(2, 8); }
+}
+
+function looksTextual(ctype){
+  if(!ctype) return null;
+  ctype = ctype.split(';')[0].trim().toLowerCase();
+  if(ctype.startsWith('text/')) return true;
+  if(ctype === 'image/svg+xml') return true;
+  if(ctype.endsWith('+json') || ctype === 'application/json') return true;
+  if(ctype.endsWith('+xml') || ctype === 'application/xml') return true;
+  if(ctype === 'application/javascript' || ctype === 'application/ecmascript' || ctype === 'text/javascript') return true;
+  if(ctype.startsWith('image/') || ctype.startsWith('video/') || ctype.startsWith('audio/') || ctype.startsWith('font/') ||
+     ctype === 'application/pdf' || ctype === 'application/octet-stream' || ctype.includes('woff') || ctype.includes('font')) return false;
+  return null;
+}
+
+function addResource(cat, url, path){
+  if(!cat) cat = 'other';
+  const filename = path.split('/').pop().toLowerCase();
+  if (filename === 'robots.txt' || filename === 'sitesql.xml' || filename === 'sitemap.xml') {
+    return;
+  }
+  if(!state.resources[cat]) state.resources[cat] = new Map();
+  if(!state.resources[cat].has(url)) state.resources[cat].set(url, {path});
+}
+
+const CONCURRENCY_LIMIT = 5;
+
+async function startCrawl(startUrl) {
+  state.visitedUrls.clear();
+  state.crawlQueue = [];
+  state.activeCrawlers = 0;
+  state.limitReached = false;
+  
+  const target = canonicalUrl(startUrl);
+  if (!target || isPrivateIPOrLocal(target)) {
+    setStatus("Safety Check: Local/Private IP ranges are restricted.", true);
+    return;
+  }
+  
+  state.stats = {
+    pagesScanned: 0,
+    pagesFound: 1, 
+    filesFound: 0,
+    filesExtracted: 0,
+    failed: 0,
+    startTime: Date.now()
+  };
+  
+  state.crawlQueue.push({ url: target, type: 'html' });
+  state.visitedUrls.add(target);
+  
+  updateProgressUI();
+  updateProgressText("Connecting...");
+  runWorkers();
+}
+
+function runWorkers() {
+  if (state.limitReached) return;
+  
+  while (state.activeCrawlers < CONCURRENCY_LIMIT && state.crawlQueue.length > 0) {
+    const nextItem = state.crawlQueue.shift();
+    state.activeCrawlers++;
+    
+    let activeLabel = "Scanning Website...";
+    const hasPagesInQueue = state.crawlQueue.some(item => item.type === 'html') || nextItem.type === 'html';
+    if (hasPagesInQueue) {
+      activeLabel = "Discovering Pages...";
+    } else {
+      activeLabel = "Extracting Files...";
+    }
+    updateProgressText(activeLabel);
+    
+    processCrawlItem(nextItem).finally(() => {
+      state.activeCrawlers--;
+      updateProgressUI();
+      if (state.crawlQueue.length > 0) {
+        runWorkers();
+      } else if (state.activeCrawlers === 0) {
+        finishCrawl();
+      }
+    });
+  }
+  
+  if (state.crawlQueue.length === 0 && state.activeCrawlers === 0) {
+    finishCrawl();
+  }
+}
+
+async function processCrawlItem(item) {
+  const { url, type } = item;
+  const path = pathFor(url, type);
+  
+  try {
+    const response = await smartFetch(url);
+    if (!response.ok) throw new Error(`HTTP Status ${response.status}`);
+    
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const responseClone = response.clone();
+      try {
+        const parsedJson = await responseClone.json();
+        if (parsedJson && parsedJson.error) {
+          throw new Error(`API Proxy: ${parsedJson.error}`);
+        }
+      } catch(jsonErr) {}
+    }
+    
+    const isText = looksTextual(contentType) || ['html', 'css', 'js', 'json', 'xml', 'manifest'].includes(type);
+    
+    if (isText) {
+      const text = await response.text();
+      
+      if (state.extractMode !== 'api') {
+        state.fetchedFiles[path] = { content: text, url, category: type, isText: true };
+        addResource(type, url, path);
+      }
+      
+      scanForApis(text, url, path);
+      
+      if (type === 'html') {
+        scanHtmlDocAndEnqueue(text, url);
+        state.stats.pagesScanned++;
+      } else {
+        if (type === 'css') {
+          scanCssTextAndEnqueue(text, url);
+        }
+        state.stats.filesExtracted++;
+      }
+    } else {
+      const blob = await response.blob();
+      if (state.extractMode !== 'api') {
+        state.fetchedFiles[path] = { content: blob, url, category: type, isText: false };
+        addResource(type, url, path);
+      }
+      state.stats.filesExtracted++;
+    }
+    
+    logRow('ok', path);
+    if (state.extractMode !== 'api') {
+      updateLiveExplorer();
+      updateChips();
+    }
+  } catch (err) {
+    state.stats.failed++;
+    const reasonMsg = err.name === 'AbortError' ? 'Request Timeout' : (err.message || 'Fetch failed');
+    logRow('fail', `${path} — Reason: ${reasonMsg}`);
+  }
+}
+
+function enqueueAsset(url, category) {
+  const cleaned = canonicalUrl(url);
+  if (!cleaned || isPrivateIPOrLocal(cleaned)) return;
+  
+  const isSame = sameOrigin(cleaned);
+  if (!isSame && state.extractMode !== 'external') return; 
+  
+  if (state.visitedUrls.has(cleaned)) return;
+  state.visitedUrls.add(cleaned);
+  
+  state.stats.filesFound++;
+  state.crawlQueue.push({ url: cleaned, type: category || categoryFor(cleaned) });
+}
+
+function scanHtmlDocAndEnqueue(htmlText, pageUrl) {
+  const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+  
+  const push = (nodes, attr, forcedCat) => {
+    nodes.forEach(n => {
+      const raw = n.getAttribute(attr);
+      if (!raw) return;
+      const u = absUrl(raw, pageUrl);
+      if (u) enqueueAsset(u, forcedCat || categoryFor(u));
+    });
+  };
+  
+  push(doc.querySelectorAll('link[rel="stylesheet"]'), 'href', 'css');
+  push(doc.querySelectorAll('script[src]'), 'src', 'js');
+  push(doc.querySelectorAll('img[src]'), 'src', 'images');
+  push(doc.querySelectorAll('source[src]'), 'src', null);
+  push(doc.querySelectorAll('video[src]'), 'src', 'video');
+  push(doc.querySelectorAll('audio[src]'), 'src', 'audio');
+  push(doc.querySelectorAll('link[rel*="icon"]'), 'href', 'images');
+  push(doc.querySelectorAll('link[rel="manifest"]'), 'href', 'manifest');
+
+  doc.querySelectorAll('img[srcset], source[srcset]').forEach(n => {
+    const srcsetAttr = n.getAttribute('srcset') || '';
+    srcsetAttr.split(',').forEach(part => {
+      const href = part.trim().split(/\s+/)[0];
+      const u = href && absUrl(href, pageUrl);
+      if (u) enqueueAsset(u, 'images');
+    });
+  });
+
+  doc.querySelectorAll('[style]').forEach(n => {
+    const m = n.getAttribute('style').match(/url\(([^)]+)\)/i);
+    if (m) {
+      const clean = m[1].trim().replace(/^['"]|['"]$/g, '');
+      const u = absUrl(clean, pageUrl);
+      if (u) enqueueAsset(u, 'images');
+    }
+  });
+  
+  doc.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+    
+    const u = absUrl(href, pageUrl);
+    if (!u) return;
+    
+    const clean = canonicalUrl(u);
+    if (!clean || !sameOrigin(clean)) return;
+    
+    if (state.stats.pagesFound >= state.maxPagesLimit) {
+      state.limitReached = true;
+      return;
+    }
+    
+    if (state.visitedUrls.has(clean)) return;
+    state.visitedUrls.add(clean);
+    
+    state.stats.pagesFound++;
+    state.crawlQueue.push({ url: clean, type: 'html' });
+  });
+}
+
+function scanCssTextAndEnqueue(cssText, cssUrl) {
+  const urlRe = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
+  let m;
+  while ((m = urlRe.exec(cssText))) {
+    const raw = m[2];
+    if (raw.startsWith('data:')) continue;
+    const u = absUrl(raw, cssUrl);
+    if (u) {
+      const cat = categoryFor(u) || (FONT_EXT.includes(extOf(u)) ? 'fonts' : 'images');
+      enqueueAsset(u, cat);
+    }
+  }
+  const importRe = /@import\s+(?:url\()?['"]?([^'")]+)['"]?\)?/gi;
+  while ((m = importRe.exec(cssText))) {
+    const u = absUrl(m[1], cssUrl);
+    if (u) enqueueAsset(u, 'css');
+  }
+}
+
+function scanForApis(text, fileUrl, path) {
+  const absApiRegex = /https?:\/\/[^\s'"()<>]+(?:\/api\/|\/v\d\/|\?[a-zA-Z0-9_]+=[^\s'"()<>]+)/gi;
+  let m;
+  while ((m = absApiRegex.exec(text)) !== null) {
+    registerApi(m[0], path);
+  }
+
+  const varRegex = /(?:const|let|var|window\.)?\s*(?:api_base|baseUrl|API_URL|API_BASE|endpoint|api|url)\s*[:=]\s*['"`]([^'"`\s]+)['"`]/gi;
+  while ((m = varRegex.exec(text)) !== null) {
+    let val = m[1];
+    if (val.startsWith('/') || val.startsWith('http')) {
+      const full = absUrl(val, fileUrl) || val;
+      registerApi(full, path);
+    }
+  }
+
+  const queryRegex = /['"`]([^'"`]*\?(?:url|q|num|etc|id|key|p|query|search|endpoint|target)=[^'"`]*)['"`]/gi;
+  while ((m = queryRegex.exec(text)) !== null) {
+    let val = m[1];
+    const full = absUrl(val, fileUrl) || val;
+    registerApi(full, path);
+  }
+
+  const relApiRegex = /['"`](\/api\/[^\s'"`()<>]+)['"`]/gi;
+  while ((m = relApiRegex.exec(text)) !== null) {
+    let val = m[1];
+    const full = absUrl(val, fileUrl) || val;
+    registerApi(full, path);
+  }
+}
+
+function registerApi(endpoint, sourcePath) {
+  if (!discoveredApis.has(endpoint)) {
+    discoveredApis.set(endpoint, []);
+  }
+  if (!discoveredApis.get(endpoint).includes(sourcePath)) {
+    discoveredApis.get(endpoint).push(sourcePath);
+  }
+}
+
+function displayDiscoveredApis() {
+  const container = el('apiListContainer');
+  const section = el('apiListSection');
+  const countHint = el('apiCountHint');
+  
+  container.innerHTML = '';
+  if (discoveredApis.size === 0) {
+    section.style.display = 'none';
+    return;
+  }
+  
+  section.style.display = 'block';
+  countHint.textContent = `${discoveredApis.size} Endpoint${discoveredApis.size === 1 ? '' : 's'} Found`;
+  
+  discoveredApis.forEach((sources, endpoint) => {
+    const row = document.createElement('div');
+    row.className = 'api-item-row';
+    row.innerHTML = `
+      <div class="api-meta-box">
+        <div class="api-url-text" title="${endpoint}">${endpoint}</div>
+        <div class="api-source-text">Found in: ${sources.join(', ')}</div>
+      </div>
+      <div class="api-actions">
+        <button class="btn btn-ghost" onclick="copyToClipboard('${endpoint}')" style="height:32px; padding:0 12px; font-size:12px;">Copy</button>
+        <a class="btn btn-ghost" href="${endpoint}" target="_blank" rel="noopener noreferrer" style="height:32px; padding:0 12px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center;">Test</a>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+window.copyToClipboard = function(text) {
+  navigator.clipboard.writeText(text);
+};
+
+function handleScanClick(){
+  const urlInput = el('urlInput');
+  const scanBtn = el('scanBtn');
+  const parsed = normalizeInput(urlInput.value);
+  if(!parsed){ setStatus('Enter a valid URL first.', true); return; }
+
+  urlInput.disabled = true;
+  scanBtn.disabled = true;
+  const originalHtml = scanBtn.innerHTML;
+  scanBtn.innerHTML = `
+    <svg class="spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="margin-right: 8px; display: inline-block; vertical-align: middle;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="31.4" stroke-dashoffset="10" fill="none" style="opacity: 0.3;"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"></path></svg>
+    Loading...
+  `;
+
+  setStatus('Verifying URL...');
+
+  setTimeout(() => {
+    resetAll();
+    state.baseUrl = parsed.toString();
+    state.origin = parsed.origin;
+    
+    urlInput.value = state.baseUrl; 
+    urlInput.disabled = false;
+    scanBtn.disabled = false;
+    scanBtn.innerHTML = originalHtml;
+
+    setStatus('Url Loaded Select Option Which You Want.');
+    
+    const optionsSection = el('scanOptionsSection');
+    optionsSection.style.display = 'block';
+    el('scanOptionsHint').textContent = state.baseUrl;
+    optionsSection.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 1000);
+}
+
+function updateProgressText(text) {
+  const labelEl = el('progressLabel');
+  if (labelEl) {
+    labelEl.textContent = text;
+  }
+}
+
+async function beginActualScan(){
+  if(!state.baseUrl){ setStatus('Enter a valid URL first.', true); return; }
+
+  el('urlInput').disabled = true;
+  el('scanBtn').disabled = true;
+
+  const startBtn = el('startScanBtn');
+  startBtn.disabled = true;
+
+  resetAll();
+  state.currentFilter = 'all';
+  lightChips(['html','css','js']);
+
+  el('scanOptionsSection').style.display = 'none';
+  el('progressSection').style.display = 'block';
+  el('progressSection').scrollIntoView({behavior:'smooth', block:'start'});
+
+  startCrawl(state.baseUrl);
+}
+
+function resetAll(){
+  state.resources = {};
+  state.fetchedFiles = {};
+  state.lastZipBlob = null;
+  state.lastZipName = null;
+  activeFilePath = null;
+  discoveredApis.clear();
+  state.currentFilter = 'all';
+  
+  const existingSummary = el('scanSummaryCard');
+  if (existingSummary) {
+    existingSummary.remove();
+  }
+  
+  el('radar').innerHTML = '';
+  el('scanOptionsSection').style.display = 'none';
+  el('apiListSection').style.display = 'none';
+  el('progressSection').style.display = 'none';
+  el('viewerSection').style.display = 'none';
+  el('logList').innerHTML = '';
+  el('barFill').style.width = '0%';
+  el('progressPct').textContent = '0%';
+  el('fileList').innerHTML = '';
+}
+
+function lightChips(cats){
+  const radar = el('radar');
+  radar.innerHTML = '';
+  Object.keys(CATS).forEach(c=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.id = 'chip-'+c;
+    chip.innerHTML = `<span class="n">0</span> ${CATS[c].label}`;
+    radar.appendChild(chip);
+  });
+}
+
+function updateChips(){
+  Object.keys(CATS).forEach(c=>{
+    const count = state.resources[c] ? state.resources[c].size : 0;
+    const chip = el('chip-'+c);
+    if(!chip) return;
+    chip.querySelector('.n').textContent = count;
+    chip.classList.toggle('lit', count > 0);
+  });
+}
+
+function updateProgressUI() {
+  const completedTasks = state.stats.pagesScanned + state.stats.filesExtracted + state.stats.failed;
+  const totalTasks = state.stats.pagesFound + state.stats.filesFound;
+  
+  const pct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  const displayPct = (pct >= 100 && state.activeCrawlers > 0) ? 99 : pct;
+  
+  el('progressPct').textContent = `${displayPct}%`;
+  el('barFill').style.width = `${displayPct}%`;
+  
+  const metaContainer = document.querySelector('.progress-meta');
+  if (metaContainer) {
+    metaContainer.innerHTML = `
+      <span id="metaPagesScanned">Pages Scanned: ${state.stats.pagesScanned}</span>
+      <span id="metaPagesFound">Pages Found: ${state.stats.pagesFound}</span>
+      <span id="metaFilesFound">Files Found: ${state.stats.filesFound}</span>
+      <span id="metaFilesExtracted">Files Extracted: ${state.stats.filesExtracted}</span>
+      <span id="metaFailed" style="color:var(--coral); font-weight:bold;">Failed: ${state.stats.failed}</span>
+    `;
+  }
+  
+  const elapsed = (Date.now() - state.stats.startTime) / 1000;
+  const speed = elapsed > 0 ? (completedTasks / elapsed).toFixed(1) : '0.0';
+  const remaining = totalTasks - completedTasks;
+  const eta = (speed > 0) ? Math.max(0, Math.round(remaining / parseFloat(speed))) : 0;
+  
+  el('currentFile').textContent = `Speed: ${speed} files/s | ETA: ${eta}s`;
+}
+
+function displayFinalSummary() {
+  const isInternal = state.extractMode === 'internal' ? 'Yes' : 'No';
+  const isExternal = state.extractMode === 'external' ? 'Yes' : 'No';
+  const isApiMode = state.extractMode === 'api';
+  
+  let summaryDiv = el('scanSummaryCard');
+  if (!summaryDiv) {
+    summaryDiv = document.createElement('div');
+    summaryDiv.id = 'scanSummaryCard';
+    summaryDiv.style.marginTop = '20px';
+    summaryDiv.style.padding = '16px';
+    summaryDiv.style.border = '1px dashed var(--line)';
+    summaryDiv.style.borderRadius = 'var(--radius-md)';
+    summaryDiv.style.background = 'rgba(255, 255, 255, 0.05)';
+    summaryDiv.style.fontFamily = 'var(--font-mono)';
+    summaryDiv.style.fontSize = '13px';
+    summaryDiv.style.lineHeight = '1.6';
+    
+    const card = document.querySelector('.progress-card');
+    if (card) {
+      card.insertBefore(summaryDiv, el('logList'));
+    }
+  }
+  
+  const statusHeading = state.limitReached ? 'Scan Limit Reached' : 'Extraction Complete';
+  const statusColor = state.limitReached ? 'var(--amber)' : 'var(--mint)';
+  const iconMarkup = state.limitReached 
+    ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--amber);"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--mint);"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  summaryDiv.innerHTML = `
+    <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: ${statusColor}; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+      ${iconMarkup}
+      ${statusHeading}
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+      <div><strong>Website:</strong> <span style="color: var(--iris); word-break: break-all;">${state.baseUrl}</span></div>
+      <div><strong>Pages Scanned:</strong> ${state.stats.pagesScanned}</div>
+      <div><strong>Files Scanned:</strong> ${state.stats.filesExtracted}</div>
+      <div><strong>Failed:</strong> <span style="${state.stats.failed > 0 ? 'color: var(--coral); font-weight: bold;' : ''}">${state.stats.failed}</span></div>
+      <div><strong>Internal Mode:</strong> ${isInternal}</div>
+      <div><strong>External Mode:</strong> ${isExternal}</div>
+      <div><strong>ZIP Archive:</strong> <span style="font-weight: bold;">${isApiMode ? 'N/A (API Mode)' : 'Ready'}</span></div>
+    </div>
+  `;
+}
+
+async function finishCrawl() {
+  updateProgressText("Processing Assets...");
+  updateChips();
+  displayDiscoveredApis();
+  
+  if (state.extractMode !== 'api') {
+    updateProgressText("Creating ZIP...");
+    const zip = new JSZip();
+    const files = Object.keys(state.fetchedFiles);
+    
+    if (files.length > 0) {
+      for (const path of files) {
+        const file = state.fetchedFiles[path];
+        zip.file(path, file.content);
+      }
+      
+      try {
+        const blob = await zip.generateAsync({
+          type: 'blob',
+          compression: 'DEFLATE',
+          compressionOptions: { level: 5 }
+        }, (meta) => {
+          el('progressPct').textContent = `${Math.round(meta.percent)}%`;
+          el('barFill').style.width = `${meta.percent}%`;
+        });
+        
+        state.lastZipBlob = blob;
+        state.lastZipName = `${state.extractMode}-cloned-${new URL(state.baseUrl).hostname}.zip`;
+      } catch (err) {
+        console.error("ZIP building error:", err);
+      }
+    }
+  }
+  
+  updateProgressText("Finalizing...");
+  await new Promise(resolve => setTimeout(resolve, 650));
+  
+  updateProgressText("Extraction Complete");
+  el('progressPct').textContent = "100%";
+  el('barFill').style.width = "100%";
+  
+  displayFinalSummary();
+  
+  el('urlInput').disabled = false;
+  el('scanBtn').disabled = false;
+
+  const startBtn = el('startScanBtn');
+  startBtn.disabled = false;
+  startBtn.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+    Start Extraction
+  `;
+  
+  if (state.extractMode === 'api') {
+    el('viewerSection').style.display = 'none';
+  } else {
+    el('viewerSection').style.display = 'block';
+    updateLiveExplorer();
+  }
+  
+  const historyItem = {
+    date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+    url: state.baseUrl,
+    method: state.extractMode === 'internal' ? 'Internal Code Extract' : state.extractMode === 'external' ? 'External Link Extract' : 'Api Extract',
+    fileCount: Object.keys(state.fetchedFiles).length
+  };
+  saveHistoryItem(historyItem);
+  
+  const targetSection = state.extractMode === 'api' ? el('apiListSection') : el('viewerSection');
+  targetSection.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+const filterMapping = {
+  all: () => true,
+  html: (cat) => cat === 'html',
+  css: (cat) => cat === 'css',
+  js: (cat) => cat === 'js',
+  json: (cat) => cat === 'json',
+  images: (cat) => cat === 'images',
+  fonts: (cat) => cat === 'fonts',
+  media: (cat) => ['video', 'audio'].includes(cat),
+  other: (cat) => ['pdf', 'xml', 'manifest', 'other'].includes(cat)
+};
+
+function renderFilterChips() {
+  const container = el('explorerFilters');
+  if(!container) return;
+  
+  const counts = { all: 0, html: 0, css: 0, js: 0, json: 0, images: 0, fonts: 0, media: 0, other: 0 };
+  
+  Object.values(state.fetchedFiles).forEach(file => {
+    const isSame = sameOrigin(file.url);
+    if (state.extractMode === 'internal' && !isSame) return;
+    
+    counts.all++;
+    const cat = file.category;
+    if(cat === 'html') counts.html++;
+    else if(cat === 'css') counts.css++;
+    else if(cat === 'js') counts.js++;
+    else if(cat === 'json') counts.json++;
+    else if(cat === 'images') counts.images++;
+    else if(cat === 'fonts') counts.fonts++;
+    else if(['video', 'audio'].includes(cat)) counts.media++;
+    else counts.other++;
+  });
+  
+  const chips = [
+    { id: 'all', label: 'All' },
+    { id: 'html', label: 'HTML' },
+    { id: 'css', label: 'CSS' },
+    { id: 'js', label: 'JS' },
+    { id: 'json', label: 'JSON' },
+    { id: 'images', label: 'Images' },
+    { id: 'fonts', label: 'Fonts' },
+    { id: 'media', label: 'Media' },
+    { id: 'other', label: 'Other' }
+  ];
+  
+  container.innerHTML = chips.map(c => {
+    const activeClass = state.currentFilter === c.id ? 'active' : '';
+    const count = counts[c.id] || 0;
+    return `
+      <button class="settings-tab-btn ${activeClass}" onclick="setExplorerFilter('${c.id}')" style="white-space:nowrap; flex-shrink:0;">
+        ${c.label} <span style="opacity:0.6; font-size:11px;">(${count})</span>
+      </button>
+    `;
+  }).join('');
+}
+
+window.setExplorerFilter = function(id) {
+  state.currentFilter = id;
+  renderFilterChips();
+  updateLiveExplorer();
+};
+
+function updateLiveExplorer() {
+  const list = el('fileList');
+  if (!list) return;
+  
+  const query = (el('explorerSearch')?.value || '').trim().toLowerCase();
+  const files = Object.keys(state.fetchedFiles).sort();
+  
+  const filtered = files.filter(path => {
+    const file = state.fetchedFiles[path];
+    const matchFilter = filterMapping[state.currentFilter](file.category);
+    if (!matchFilter) return false;
+    if (query && !path.toLowerCase().includes(query)) return false;
+    
+    const isSame = sameOrigin(file.url);
+    if (state.extractMode === 'internal' && !isSame) return false;
+    
+    return true;
+  });
+  
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="log-row" style="padding:12px; text-align:center; justify-content:center; color:var(--ink-soft);">No files found matching criteria.</div>`;
+    return;
+  }
+  
+  list.innerHTML = filtered.map(path => {
+    const file = state.fetchedFiles[path];
+    let icon = '📁';
+    if(file.category === 'html') icon = '📄';
+    else if(file.category === 'css') icon = '🎨';
+    else if(file.category === 'js') icon = '⚡';
+    else if(file.category === 'images') icon = '🖼️';
+    else if(file.category === 'fonts') icon = '🔤';
+    else if(['video', 'audio'].includes(file.category)) icon = '🎬';
+    
+    return `
+      <div class="file-item" onclick="openFileInOverlay('${path}')" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--bg-elev); border:1px solid var(--line); border-radius:var(--radius-md); cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <span style="font-size:16px;">${icon}</span>
+          <span style="font-family:var(--font-mono); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${path}">${path}</span>
+        </div>
+        <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); text-transform:uppercase;">${file.category}</span>
+      </div>
+    `;
+  }).join('');
+  
+  renderFilterChips();
+}
+
+let activeFilePath = null;
+
+window.openFileInOverlay = function(path) {
+  activeFilePath = path;
+  const file = state.fetchedFiles[path];
+  if(!file) return;
+  
+  const overlay = el('fsViewerOverlay');
+  overlay.style.display = 'flex';
+  
+  el('fsFileName').textContent = path.split('/').pop();
+  el('fsFileType').textContent = file.category;
+  
+  el('fsWrapBtn').style.opacity = file.isText ? '1' : '0.4';
+  el('fsSearchContainer').style.display = file.isText ? 'flex' : 'none';
+  el('fsSearchInput').value = '';
+  
+  renderOverlayBody();
+};
+
+function renderOverlayBody() {
+  const path = activeFilePath;
+  const file = state.fetchedFiles[path];
+  const container = el('fsPreviewBody');
+  if(!file) return;
+  
+  container.innerHTML = '';
+  
+  if (file.isText) {
+    const searchVal = el('fsSearchInput')?.value.trim();
+    const lines = file.content.split('\n');
+    
+    const table = document.createElement('table');
+    table.style.width = '100%';
+    table.style.borderCollapse = 'collapse';
+    table.style.fontFamily = 'var(--font-mono)';
+    table.style.fontSize = '12.5px';
+    table.style.lineHeight = '1.6';
+    
+    let rows = '';
+    lines.forEach((line, idx) => {
+      let highlightedLine = highlight(line, file.category);
+      if (searchVal) {
+        try {
+          const escaped = searchVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`(${escaped})(?=[^<>]*(?:<|$))`, 'gi');
+          highlightedLine = highlightedLine.replace(re, m => `<mark>${m}</mark>`);
+        } catch (e) {}
+      }
+      
+      rows += `
+        <tr style="vertical-align:top;">
+          <td class="ln" style="text-align:right; width:1%; padding:0 12px; color:var(--ink-soft); opacity:0.5; border-right:1px solid var(--line); user-select:none;">${idx + 1}</td>
+          <td class="src" style="padding:0 14px; white-space:${state.wordWrap ? 'pre-wrap' : 'pre'}; word-break:break-all;">${highlightedLine || '&nbsp;'}</td>
+        </tr>
+      `;
+    });
+    
+    table.innerHTML = rows;
+    container.appendChild(table);
+  } else {
+    const filename = path.split('/').pop();
+    const ext = extOf(path);
+    
+    if (IMG_EXT.includes(ext) || ext === 'svg') {
+      const url = URL.createObjectURL(file.content);
+      container.innerHTML = `
+        <div style="display:flex; justify-content:center; align-items:center; flex:1; padding:40px; background:var(--bg);">
+          <img src="${url}" style="max-width:100%; max-height:80vh; object-fit:contain; border-radius:var(--radius-md); box-shadow:var(--shadow);" />
+        </div>
+      `;
+    } else if (ext === 'pdf') {
+      const url = URL.createObjectURL(file.content);
+      container.innerHTML = `<iframe src="${url}" style="width:100%; height:100%; border:none;"></iframe>`;
+    } else if (VIDEO_EXT.includes(ext)) {
+      const url = URL.createObjectURL(file.content);
+      container.innerHTML = `
+        <div style="display:flex; justify-content:center; align-items:center; flex:1; padding:20px; background:#000;">
+          <video src="${url}" controls autoplay style="max-width:100%; max-height:80vh;"></video>
+        </div>
+      `;
+    } else if (AUDIO_EXT.includes(ext)) {
+      const url = URL.createObjectURL(file.content);
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; flex:1; padding:40px; gap:16px;">
+          <div style="font-size:48px;">🎵</div>
+          <audio src="${url}" controls autoplay style="width:100%; max-width:400px;"></audio>
+        </div>
+      `;
+    } else if (FONT_EXT.includes(ext)) {
+      const url = URL.createObjectURL(file.content);
+      const styleId = 'dynamic-preview-font-style';
+      let styleEl = document.getElementById(styleId);
+      if(!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+      }
+      styleEl.innerHTML = `@font-face { font-family: 'DynamicFontPreview'; src: url('${url}'); }`;
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; flex:1; padding:40px; gap:20px;">
+          <div style="font-size:12px; color:var(--ink-soft); font-family:var(--font-mono);">${filename}</div>
+          <div style="font-family:'DynamicFontPreview', sans-serif; font-size:24px; text-align:center; line-height:1.6;">
+            THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG.<br/>
+            the quick brown fox jumps over the lazy dog.<br/>
+            1234567890 !@#$%^&*()
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; flex:1; padding:40px; gap:16px;">
+          <div style="font-size:48px;">📁</div>
+          <div style="font-family:var(--font-display); font-weight:700; font-size:16px;">Binary File Archive</div>
+          <div style="font-size:12px; color:var(--ink-soft); font-family:var(--font-mono);">${filename}</div>
+          <button class="btn btn-primary" onclick="triggerDownload(state.fetchedFiles['${path}'].content, '${filename}')">Download File</button>
+        </div>
+      `;
+    }
+  }
+}
+
+el('fsBackBtn').addEventListener('click', () => {
+  el('fsViewerOverlay').style.display = 'none';
+  const activeMedia = el('fsPreviewBody').querySelectorAll('video, audio');
+  activeMedia.forEach(m => m.pause());
+});
+
+el('fsWrapBtn').addEventListener('click', () => {
+  const file = state.fetchedFiles[activeFilePath];
+  if(file && file.isText) {
+    state.wordWrap = !state.wordWrap;
+    renderOverlayBody();
+  }
+});
+
+el('fsCopyBtn').addEventListener('click', () => {
+  const file = state.fetchedFiles[activeFilePath];
+  if(file && file.isText) {
+    navigator.clipboard.writeText(file.content);
+    const orig = el('fsCopyBtn').innerHTML;
+    el('fsCopyBtn').innerHTML = 'Copied!';
+    setTimeout(() => { el('fsCopyBtn').innerHTML = orig; }, 1200);
+  }
+});
+
+el('fsDownloadBtn').addEventListener('click', () => {
+  const file = state.fetchedFiles[activeFilePath];
+  if(file) {
+    const filename = activeFilePath.split('/').pop();
+    triggerDownload(file.content, filename);
+  }
+});
+
+el('fsSearchInput').addEventListener('input', () => {
+  renderOverlayBody();
+});
+
+function logRow(type, text){
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  const tagText = type === 'ok' ? 'OK' : type === 'skip' ? 'SKIP' : 'FAIL';
+  row.innerHTML = `<span class="tag ${type}">${tagText}</span><span>${text}</span>`;
+  const list = el('logList');
+  list.prepend(row);
+  if(list.children.length > 80) list.removeChild(list.lastChild);
+}
+
+function triggerDownload(content, filename){
+  const blob = content instanceof Blob ? content : new Blob([content], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+el('downloadZipBtn').addEventListener('click', ()=>{
+  if(state.lastZipBlob) triggerDownload(state.lastZipBlob, state.lastZipName || 'export.zip');
+});
+
+function highlight(code, cat){
+  let esc = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(cat === 'html'){
+    esc = esc.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="tok-com">$1</span>');
+    esc = esc.replace(/(&lt;\/?[a-zA-Z0-9-]+)/g, '<span class="tok-tag">$1</span>');
+    esc = esc.replace(/([a-zA-Z-]+)(=)(&quot;[^&]*?&quot;|"[^"]*")/g, '<span class="tok-attr">$1</span>$2<span class="tok-str">$3</span>');
+  } else if(cat === 'css'){
+    esc = esc.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="tok-com">$1</span>');
+    esc = esc.replace(/([.#]?[a-zA-Z0-9_-]+)(\s*\{)/g, '<span class="tok-tag">$1</span>$2');
+    esc = esc.replace(/([a-zA-Z-]+)(\s*:)/g, '<span class="tok-attr">$1</span>$2');
+  } else if(cat === 'js' || cat === 'json'){
+    esc = esc.replace(/(\/\/.*$)/gm, '<span class="tok-com">$1</span>');
+    esc = esc.replace(/(&quot;[^&]*?&quot;|'[^']*'|"[^"]*")/g, '<span class="tok-str">$1</span>');
+    esc = esc.replace(/\b(function|const|let|var|return|if|else|for|while|async|await|import|export|class|new|from|default)\b/g, '<span class="tok-kw">$1</span>');
+    esc = esc.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+  }
+  return esc;
+}
+
+function getHistory() {
+  const data = localStorage.getItem('ft_web_clone_history');
+  return data ? JSON.parse(data) : [];
+}
+
+function saveHistoryItem(item) {
+  const hist = getHistory();
+  const exists = hist.findIndex(h => h.url === item.url && h.method === item.method);
+  if (exists !== -1) hist.splice(exists, 1);
+  hist.unshift(item);
+  if (hist.length > 25) hist.pop();
+  localStorage.setItem('ft_web_clone_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+function clearHistory() {
+  localStorage.removeItem('ft_web_clone_history');
+  renderHistory();
+}
+
+function renderHistory() {
+  const hist = getHistory();
+  const body = el('historyBody');
+  const table = el('historyTable');
+  const noHist = el('noHistory');
+  body.innerHTML = '';
+  
+  if (hist.length === 0) {
+    noHist.style.display = 'block';
+    table.style.display = 'none';
+    return;
+  }
+  
+  noHist.style.display = 'none';
+  table.style.display = 'table';
+  
+  hist.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--line)';
+    tr.innerHTML = `
+      <td style="padding:8px; color:var(--ink-soft); font-size:12px;">${item.date}</td>
+      <td style="padding:8px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${item.url}">${item.url}</td>
+      <td style="padding:8px;"><span style="color:var(--iris); font-weight:600;">${item.method}</span></td>
+      <td style="padding:8px; color:var(--ink-soft);">${item.fileCount} files</td>
+      <td style="padding:8px; text-align:right; white-space:nowrap;">
+        <button class="btn btn-ghost" onclick="loadHistoryItem('${item.url}')" style="height:26px; padding:0 10px; font-size:11px; display:inline-flex; align-items:center;">Re-Scan</button>
+        <button class="btn btn-ghost" onclick="deleteHistoryItem(${idx})" style="height:26px; padding:0 8px; font-size:11px; display:inline-flex; align-items:center; color:var(--coral); border-color:transparent;">Delete</button>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+window.loadHistoryItem = function(url) {
+  el('urlInput').value = url;
+  closeSettings();
+  handleScanClick();
+};
+
+window.deleteHistoryItem = function(idx) {
+  const hist = getHistory();
+  hist.splice(idx, 1);
+  localStorage.setItem('ft_web_clone_history', JSON.stringify(hist));
+  renderHistory();
+};
+
+function openSettings(activeTabPaneId = 'ownerPane') {
+  el('settingsOverlay').style.display = 'flex';
+  const tosDateEl = el('tosLastUpdated');
+  if (tosDateEl && !tosDateEl.textContent) {
+    tosDateEl.textContent = 'Updated: ' + new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  
+  document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-pane') === activeTabPaneId);
+  });
+  document.querySelectorAll('.settings-pane').forEach(pane => {
+    pane.classList.toggle('active', pane.id === activeTabPaneId);
+  });
+}
+
+function closeSettings() {
+  el('settingsOverlay').style.display = 'none';
+}
+
+el('settingsBtn').addEventListener('click', () => openSettings('ownerPane'));
+el('closeSettingsBtn').addEventListener('click', closeSettings);
+el('settingsOverlay').addEventListener('click', (e) => {
+  if (e.target === el('settingsOverlay')) closeSettings();
+});
+
+document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const paneId = btn.getAttribute('data-pane');
+    document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.settings-pane').forEach(p => p.classList.remove('active'));
+    
+    btn.classList.add('active');
+    el(paneId).classList.add('active');
+  });
+});
+
+el('footHome').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+el('footHistory').addEventListener('click', () => openSettings('historyPane'));
+el('footSetting').addEventListener('click', () => openSettings('ownerPane'));
+el('footPolicy').addEventListener('click', () => openSettings('policyPane'));
+el('footTerms').addEventListener('click', () => openSettings('policyPane'));
+
+el('clearHistoryBtn').addEventListener('click', clearHistory);
+document.addEventListener('DOMContentLoaded', () => {
+  renderHistory();
+  el('explorerSearch')?.addEventListener('input', updateLiveExplorer);
+});
+
+el('scanBtn').addEventListener('click', handleScanClick);
+el('urlInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') handleScanClick(); });
+el('startScanBtn').addEventListener('click', beginActualScan);
+</script>
+</body>
+</html>
